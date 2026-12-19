@@ -1,5 +1,9 @@
 # CPU serving and free hosting
 
+**[Live FastAPI service](https://freshflow-ai-live.onrender.com/)** · [OpenAPI docs](https://freshflow-ai-live.onrender.com/docs) · [Instant browser fallback](https://prannoychandola.github.io/FreshFlow-AI/demo/)
+
+Verified December 19, 2026: Render Docker deployment became live with the free 0.1 vCPU / 512 MiB tier and verified artifact readiness. The dashboard was opened and actual next-origin inference and planning exercised. The same stdlib HTTP smoke script passed against the public Render URL (V1/V2 forecast and catalogue, joint plan, infeasible/oversized input rejection and replay). [CI run](https://github.com/prannoychandola/FreshFlow-AI/actions/runs/50498439609) passed the 54-test suite, comparison of all 1,200 V2 series (42,000 values), browser forecast/LP parity, Docker build and real HTTP smoke tests; the container used 164.4 MiB / 512 MiB in CI. No paid compute was selected.
+
 The original local Python application uses PyTorch to evaluate the trained
 TemporalQuantileNet. The Docker image serves the **full V1 and V2 FastAPI API**
 with a smaller NumPy/SciPy runtime. The V2 network uses the identical exported

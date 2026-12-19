@@ -4,7 +4,7 @@ FreshFlow is an applied AI/ML research prototype that estimates censored retail 
 
 **Release 0.2.0** includes a trained PyTorch temporal CNN, independent series holdout, calibrated uncertainty, scenario-based shared-capacity optimization, FEFO inventory replay, local retailer shadow evaluation, verified model artifacts, an interactive FastAPI dashboard, tests and a reproducible training pipeline.
 
-**[Open the interactive browser demo](https://prannoychandola.github.io/FreshFlow-AI/demo/)** · [Browser design and parity checks](docs/BROWSER-DEMO.md)
+**[Open the live FastAPI application](https://freshflow-ai-live.onrender.com/)** · **[Instant browser fallback](https://prannoychandola.github.io/FreshFlow-AI/demo/)** · [API docs](https://freshflow-ai-live.onrender.com/docs) · [Hosting and verification](docs/HOSTING.md)
 
 > **Scope:** research and decision support, not a live point-of-sale integration or production ordering system. Quantities in the public benchmark are normalized; commercial savings and field validation have not been established.
 
@@ -28,9 +28,11 @@ python -m uvicorn freshflow.api:app --host 127.0.0.1 --port 8000
 
 The saved inference weights and derived data are supplied, so the application does not require the 115 MB upstream dataset, keys, paid API or GPU to start. PyTorch CPU dependencies are required. The Docker/Compose serving image runs the complete V1 and V2 FastAPI application on a memory-limited CPU host using NumPy inference of the exported trained PyTorch weights. Run `docker compose up --build`; the service binds to localhost. The full PyTorch training pipeline remains available with the local Python setup above. The original and lightweight runtimes use the same frozen model; CI compares them over all 1,200 next-snapshot input series.
 
-## Public browser demo
+## Public deployment and browser fallback
 
-The standalone GitHub Pages interface runs the exported trained Temporal CNN directly in JavaScript and solves the same age-aware scenario LP in a Web Worker. It has 24 high-volume selectable evaluation series, chosen using pre-evaluation history; its displayed aggregate metrics are for all 1,200 held-out series. It defaults to the **July 3, 2024 unscored snapshot** for actual model inference; earlier dates display frozen historical forecasts. There is no remote API, live POS connection, or live operational data. The complete Python FastAPI application supports all 1,200 series locally.
+The [live Render service](https://freshflow-ai-live.onrender.com/) runs the full V1 and V2 FastAPI application, including all 1,200 V2 evaluation series, actual next-snapshot inference, and joint constrained planning. It uses the precisely tested NumPy/SciPy serving runtime with the same trained PyTorch weights. Free compute can sleep; the independent fallback below requires no server.
+
+The standalone GitHub Pages interface runs the exported trained Temporal CNN directly in JavaScript and solves the same age-aware scenario LP in a Web Worker. It has 24 high-volume selectable evaluation series, chosen using pre-evaluation history; its displayed aggregate metrics are for all 1,200 held-out series. It defaults to the **July 3, 2024 unscored snapshot** for actual model inference; earlier dates display frozen historical forecasts. There is no remote API, live POS connection, or live operational data. The complete Python FastAPI application supports all 1,200 series both locally and on Render.
 
 Run the portable demo locally with `python -m http.server 8765 --directory docs`, then open http://127.0.0.1:8765/demo/. Compare it with the Python implementation using `node browser/test-parity.mjs`.
 
@@ -161,12 +163,12 @@ The example is an attributed single normalized source series from the developmen
 
 ## Verification status
 
-- 52 automated Python tests passed, covering chronology, model training/quantile constraints, artifact integrity, benchmark recomputation, age-flow mass balance, capacity/lead-time, pilot contract and API.
+- 54 automated Python tests passed, covering chronology, model training/quantile constraints, artifact integrity, benchmark recomputation, age-flow mass balance, capacity/lead-time, pilot contract and API.
 - Chromium desktop/mobile browser workflow passed, including model inference, joint basket management, feasible and infeasible scenarios, zero capacity, legacy V1 and mobile overflow.
 - Local real-data training, model inference and replay executed on CPU.
-- The initial GitHub Actions run passed; portable model and LP regression tests are included in CI. The deployment workflow adds full-cohort PyTorch/NumPy parity and a Docker Compose HTTP smoke test under a 512 MiB memory limit.
+- [GitHub Actions](https://github.com/prannoychandola/FreshFlow-AI/actions/runs/50498439609) passed all 54 Python tests, full-cohort NumPy/PyTorch parity (42,000 forecast/interval values; maximum quantile error 6.97e-6), browser parity and Docker Compose HTTP smoke checks. The CI container used 164.4 MiB of its 512 MiB memory limit after the smoke test.
 - Browser inference parity: 24 series × seven horizons × five forecast/interval values, maximum absolute difference 8.17e-6; LP objective agreement with SciPy HiGHS on five fixed cases (including eight products), infeasible capacity rejected. Desktop/mobile standalone smoke tests passed.
-- The public client-side demo is a historical snapshot; no hosted FastAPI API, live retailer, POS connector, purchase execution, measured waste savings or enterprise authentication claimed.
+- Render deployed the actual FastAPI serving image on 19 December 2026; the public dashboard loaded the verified model bundle, produced a next-snapshot forecast and returned an inventory plan. Remote HTTP smoke also passed V1 model inference, all-series catalogue availability, historical and actual next-snapshot forecasts, two-product joint optimization, infeasible/oversized-request rejection and replay. The independent GitHub Pages demo remains available. No live retailer, POS connector, purchase execution, measured waste savings or enterprise authentication claimed.
 
 See [test results](docs/V2-TEST-RESULTS.md), [methodology and limitations](docs/V2-PROTOCOL.md), [local CPU benchmark](docs/performance.json), and [V1 research baseline](docs/V1-README.md).
 
