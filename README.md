@@ -4,6 +4,8 @@ FreshFlow is an applied AI/ML research prototype that estimates censored retail 
 
 **Release 0.2.0** includes a trained PyTorch temporal CNN, independent series holdout, calibrated uncertainty, scenario-based shared-capacity optimization, FEFO inventory replay, local retailer shadow evaluation, verified model artifacts, an interactive FastAPI dashboard, tests and a reproducible training pipeline.
 
+**[Open the interactive browser demo](https://prannoychandola.github.io/FreshFlow-AI/demo/)** · [Browser design and parity checks](docs/BROWSER-DEMO.md)
+
 > **Scope:** research and decision support, not a live point-of-sale integration or production ordering system. Quantities in the public benchmark are normalized; commercial savings and field validation have not been established.
 
 ![FreshFlow V2 dashboard](docs/dashboard-v2.png)
@@ -24,7 +26,13 @@ python -m uvicorn freshflow.api:app --host 127.0.0.1 --port 8000
 - **V1 baseline laboratory:** http://127.0.0.1:8000/v1
 - **OpenAPI docs:** http://127.0.0.1:8000/docs
 
-The saved inference weights and derived data are supplied, so the application does not require the 115 MB upstream dataset, keys, paid API or GPU to start. PyTorch CPU dependencies are required. The Docker/Compose configuration is intended to run with Docker Desktop via `docker compose up --build` and binds to localhost. Docker build and remote CI have not been executed in this environment.
+The saved inference weights and derived data are supplied, so the application does not require the 115 MB upstream dataset, keys, paid API or GPU to start. PyTorch CPU dependencies are required. The Docker/Compose configuration is intended to run with Docker Desktop via `docker compose up --build` and binds to localhost. Docker build has not been executed in this environment. The initial public-release GitHub Actions test run passed.
+
+## Public browser demo
+
+The standalone GitHub Pages interface runs the exported trained Temporal CNN directly in JavaScript and solves the same age-aware scenario LP in a Web Worker. It has 24 high-volume selectable evaluation series, chosen using pre-evaluation history; its displayed aggregate metrics are for all 1,200 held-out series. It defaults to the **July 3, 2024 unscored snapshot** for actual model inference; earlier dates display frozen historical forecasts. There is no remote API, live POS connection, or live operational data. The complete Python FastAPI application supports all 1,200 series locally.
+
+Run the portable demo locally with `python -m http.server 8765 --directory docs`, then open http://127.0.0.1:8765/demo/. Compare it with the Python implementation using `node browser/test-parity.mjs`.
 
 ## Why stockout-aware demand matters
 
@@ -156,8 +164,9 @@ The example is an attributed single normalized source series from the developmen
 - 52 automated Python tests passed, covering chronology, model training/quantile constraints, artifact integrity, benchmark recomputation, age-flow mass balance, capacity/lead-time, pilot contract and API.
 - Chromium desktop/mobile browser workflow passed, including model inference, joint basket management, feasible and infeasible scenarios, zero capacity, legacy V1 and mobile overflow.
 - Local real-data training, model inference and replay executed on CPU.
-- Dockerfile, localhost Compose and GitHub Actions CI definitions supplied but container and remote GitHub execution have not been verified.
-- No public deployment, live retailer, POS connector, purchase execution, measured waste savings or enterprise authentication claimed.
+- Initial GitHub Actions run passed; portable model and LP regression tests are also included in CI. Docker build remains unverified.
+- Browser inference parity: 24 series × seven horizons × five forecast/interval values, maximum absolute difference 8.17e-6; LP objective agreement with SciPy HiGHS on five fixed cases (including eight products), infeasible capacity rejected. Desktop/mobile standalone smoke tests passed.
+- The public client-side demo is a historical snapshot; no hosted FastAPI API, live retailer, POS connector, purchase execution, measured waste savings or enterprise authentication claimed.
 
 See [test results](docs/V2-TEST-RESULTS.md), [methodology and limitations](docs/V2-PROTOCOL.md), [local CPU benchmark](docs/performance.json), and [V1 research baseline](docs/V1-README.md).
 

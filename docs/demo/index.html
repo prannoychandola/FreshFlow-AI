@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreshFlow AI — Forecast & inventory studio</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./advanced.css"></head>
+<body>
+<aside class="sidebar"><a class="brand" href="./"><span class="mark">↗</span><span>FreshFlow<span class="accent"> AI</span><small>Demand intelligence</small></span></a>
+<nav aria-label="Application navigation"><a class="navlink active" href="#overview">Overview</a><a class="navlink" href="#forecast">Forecast studio</a><a class="navlink" href="#planner">Inventory planner</a><a class="navlink" href="#replay">Policy evaluation</a><a class="navlink" href="#model">Model reliability</a></nav>
+<div class="side-footer"><strong>Browser demo · 0.2</strong><span>FreshRetailNet-50K · CC BY 4.0</span><a href="https://github.com/prannoychandola/FreshFlow-AI/blob/main/docs/V1-README.md">Original benchmark ↗</a><a href="https://github.com/prannoychandola/FreshFlow-AI" target="_blank" rel="noopener">Python API & source ↗</a><a href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K" target="_blank" rel="noopener">Source dataset ↗</a></div></aside>
+<main><header class="topbar"><span>Operations intelligence / Seven-day forecast & inventory</span><span class="status"><i></i><span id="v2Status">Loading verified artifacts</span></span></header>
+<div class="shell">
+<section class="section" id="overview"><div class="section-head"><div><p class="eyebrow">FreshFlow AI · V2</p><h1>Forecast & inventory studio</h1><p class="sub">Turn uncertain demand forecasts into transparent perishable-inventory decisions.</p></div><div class="date-chip">Disjoint series evaluation · 2024</div></div>
+<div id="v2Error" class="notice error" hidden role="alert"></div>
+<div class="metrics"><div class="metric"><span>Daily records processed</span><strong id="v2Records">—</strong><small id="v2Cohort">Verified sample</small></div>
+<div class="metric"><span>Observable day-ahead targets</span><strong id="v2Targets">—</strong><small>New held-out store-product series</small></div>
+<div class="metric hero-metric"><span>Temporal forecast WAPE</span><strong id="v2Wape">—</strong><small id="v2Improvement">Forecast error vs rolling mean</small></div>
+<div class="metric"><span>Interval coverage</span><strong id="v2Coverage">—</strong><small>80% nominal · day-ahead</small></div></div>
+<div class="notice"><strong>Browser-native inference and planning.</strong> All sales quantities are normalized; orders are hypothetical. Choose from 24 high-volume series; evaluation metrics use all 1,200 holdout series. No POS connection or commercial results claimed.</div></section>
+
+<section id="forecast" class="section"><div class="panel">
+<div class="panel-head"><div><h2>Forecast studio</h2><p>Seven direct forecast horizons, with calibrated intervals and observable holdout demand.</p></div><div class="selector wide-selector"><label for="v2Search">Find store:product</label><input id="v2Search" placeholder="e.g. 12:45"><select id="v2Series" aria-label="Store-product series"></select><label for="v2Origin">Forecast origin — first target day</label><select id="v2Origin" aria-label="Forecast origin"></select></div></div>
+<div class="meta-row" id="v2SeriesMeta">Loading series...</div><div class="legend"><span><i class="dot obs"></i>Observed history</span><span><i class="dot rec"></i>Recovered history</span><span><i class="dot fore"></i>Forecast median</span><span><i class="dot band"></i>Calibrated interval</span><span><i class="dot actual"></i>Observable future demand</span></div>
+<div class="chart-wrap"><canvas id="v2Chart" role="img" aria-label="Past sales and seven-day forecast with prediction interval"></canvas></div>
+<div class="table-scroll"><table><thead><tr><th>Target date</th><th>Horizon</th><th>P10</th><th>Median</th><th>P90</th><th>Calibrated 80%</th><th>Actual (clean)</th></tr></thead><tbody id="v2ForecastRows"></tbody></table></div>
+<p class="footnote">Blank actual values indicate unavailable ground truth or dates outside the recorded dataset. At the next unscored origin, the trained PyTorch weights are evaluated directly in your browser on snapshot history. Earlier origins use frozen benchmark forecasts.</p>
+</div></section>
+
+<section class="section" id="planner"><div class="section-head compact"><div><h2>Inventory planner</h2><p class="sub">Joint seven-day order schedule with age-aware stock flow and constrained capacity.</p></div><button id="addSku" class="secondary">+ Add selected series</button></div>
+<div class="decision-grid"><div class="panel scenario"><h3>Plan assumptions</h3><p>Up to eight anonymized store-product series may share a hypothetical capacity. Current forecast origin applies to all.</p>
+<form id="multiForm"><div id="basket" class="basket" aria-label="Selected products"></div><div class="form-row"><label>Perishable shelf life (days)<input id="shelfLife" type="number" min="1" max="7" step="1" value="3" required></label><label>Order lead time (days)<input id="leadTime" type="number" min="0" max="3" step="1" value="1" required></label></div>
+<div class="form-row"><label>Shared storage capacity<input id="sharedCap" type="number" min="0" max="1000000" step="any" placeholder="No cap"></label><label>Daily order limit<input id="orderCap" type="number" min="0" max="1000000" step="any" placeholder="No limit"></label></div>
+<div class="form-row"><label>Unmet-demand cost weight<input id="multiShortage" type="number" min=".01" max="1000" step="any" value="3" required></label><label>Expiry cost weight<input id="multiExpiry" type="number" min=".01" max="1000" step="any" value="1" required></label></div>
+<div class="form-row"><label>Holding cost weight<input id="multiHolding" type="number" min="0" max="1000" step="any" value=".05" required></label><label>Ordering cost weight<input id="multiOrdering" type="number" min="0" max="1000" step="any" value=".02" required></label></div>
+<button id="optimizeButton" class="primary" type="submit">Optimize seven-day schedule</button></form>
+<p class="footnote">The stochastic LP assumes three comoving forecast paths with heuristic weights 20/60/20%. Use the evaluated quantile policy as a benchmark; the LP is a constraint-planning experiment, not a proven better policy.</p></div>
+<div class="panel plan-output"><div class="panel-head"><div><h3>Joint order schedule</h3><p id="planContext">Waiting for a scenario.</p></div><span class="tag">Linear optimization</span></div>
+<div class="order-display"><strong id="v2Cost">—</strong><span>Expected modeled cost</span></div><div class="mini-grid"><div><span>Order today</span><strong id="v2Today">—</strong></div><div><span>Seven-day total</span><strong id="v2Total">—</strong></div><div><span>Scenario count</span><strong>3</strong></div></div>
+<div class="table-scroll schedule"><table><thead id="scheduleHead"></thead><tbody id="scheduleBody"></tbody></table></div><div id="planScenarioSummary" class="scenario-summary"></div>
+<p class="footnote" id="v2PlanNote">Stock is assumed fresh at the start. Order quantities are normalized.</p></div></div>
+</section>
+
+<section id="replay" class="section"><div class="panel"><div class="panel-head"><div><h2>Seven-day inventory replay</h2><p id="replayCohort">All uninterrupted clean seven-day trajectories from the new evaluation cohort.</p></div><a href="./data/replay.json" class="secondary" target="_blank" rel="noopener">Replay JSON ↗</a></div>
+<div class="notice" id="replayAssumptions">Fixed scenario assumptions: shelf life 3 days, lead time 1 day.</div><div class="table-scroll"><table><thead><tr><th>Policy</th><th>Scenario cost ↓</th><th>Expired qty ↓</th><th>Terminal stock ↓</th><th>Unmet demand ↓</th><th>Fill rate ↑</th></tr></thead><tbody id="v2ReplayRows"></tbody></table></div><p class="footnote">FEFO = first-expire, first-out. Each policy executes on the same trajectory. The optimizer uses only forecasts and existing committed stock, never future outcomes. Costs are unitless assumptions, not actual savings.</p></div></section>
+
+<section id="model" class="section"><div class="section-head compact"><div><h2>Model reliability</h2><p class="sub">Chronological, series-disjoint evaluation with honest baseline comparisons.</p></div><a class="secondary" href="./data/report.json" target="_blank" rel="noopener">Full evaluation JSON ↗</a></div>
+<div class="evaluation-grid">
+<div class="panel"><h3>Day-ahead accuracy</h3><p>WAPE · lower is better · same clean held-out targets.</p><div id="v2Bars" class="bars"></div><p class="footnote" id="v2Paired"></p></div>
+<div class="panel"><h3>Forecast horizon reliability</h3><p>Neural / selected blend and rolling mean at each lead.</p><div class="table-scroll"><table><thead><tr><th>Lead</th><th>Clean targets</th><th>Rolling</th><th>Selected</th><th>Coverage</th></tr></thead><tbody id="horizonTable"></tbody></table></div><p class="footnote">Longer lead horizons have fewer targets within the seven recorded evaluation days.</p></div>
+<div class="panel"><h3>Masked stockout recovery</h3><p>Artificial contiguous masking on observable new-series days.</p><div id="v2RecoveryBars" class="bars"></div><p class="footnote">Natural missing demand remains unobservable. This test validates simulated masking only.</p></div>
+<div class="panel"><h3>Temporal training and selection</h3><p id="trainingMeta"></p><div class="table-scroll"><table><thead><tr><th>Epoch</th><th>Weighted training pinball</th><th>Clean selection pinball</th></tr></thead><tbody id="trainTrace"></tbody></table></div></div>
+<div class="panel"><h3>Snapshot drift monitoring</h3><p>Reference calibration vs new-series evaluation. PSI is a descriptive heuristic.</p><div class="table-scroll"><table><thead><tr><th>Feature</th><th>PSI</th><th>Status</th></tr></thead><tbody id="driftTable"></tbody></table></div><p class="footnote">Review threshold 0.25; drift may reflect cohort and temporal changes. No live telemetry.</p></div>
+<div class="panel"><h3>Demand-volume slices</h3><p>Thresholds fixed on development selection history.</p><div class="table-scroll"><table><thead><tr><th>Volume</th><th>Targets</th><th>WAPE</th><th>Coverage</th></tr></thead><tbody id="sliceTable"></tbody></table></div><p class="footnote">Series-disjoint, not store-disjoint; valid only on fully available held-out targets.</p></div>
+</div></section>
+<footer>FreshFlow AI · V2 research prototype · Data provided by Dingdong Inc., CC BY 4.0 · <a href="./data/registry.json">Artifact registry</a> · <a href="https://github.com/prannoychandola/FreshFlow-AI/blob/main/docs/V1-README.md">V1 benchmark</a></footer>
+</div></main>
+<script type="module" src="./advanced.js"></script></body></html>
