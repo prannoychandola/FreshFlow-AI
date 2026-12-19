@@ -1,0 +1,15 @@
+# V2 evaluation protocol (fixed before training)
+
+V1 observed its official eval results on the first 1,200 SHA-256-ranked training keys (seed 42). V2 uses ranks 0–3,599 for model development and ranks 3,600–4,799 as the new, disjoint evaluation series. The new series may share stores or product categories; this is series holdout, not unseen-store or unseen-product holdout. Selection uses only training key identities, not outcomes.
+
+- 2024-03-28–04-24: fit hourly recovery profiles using per-series clean days. The pooled prior is learned strictly from development calibration rows; new-series adaptation uses only its own initial 28-day history and the frozen development prior.
+- 04-25–06-11: fit HGB baselines and direct seven-horizon temporal quantile model. All seven training targets must lie inside this period.
+- 06-12–06-18: select epoch by clean validation pinball across available horizons. Choose neural/rolling median blend weight from {0, 0.25, 0.5, 0.75, 1} by clean multi-horizon WAPE; preserve neural distribution width by shifting ordered quantiles. No new-series targets are used.
+- 06-19–06-25: calibrate each horizon's nonnegative interval residual on development clean known targets, divided by past-only local scale (finite sample rank).
+- 06-26–07-02: evaluate on the official eval period for the new series. Roll the origin forward daily using only earlier measurements. Report on clean targets only, grouped by lead horizon. Report every fixed candidate, including rolling mean and seasonal baseline, and paired bootstrap confidence intervals for the difference from rolling mean; clustered by series. Do not select the winning method by test score.
+
+A direct model forecasts the 10th, 50th and 90th percentiles for all seven days based on the prior 21 days (observed and reconstructed sales, status, lagged weather/discount, weekday). All target-period weather, prices and actual stock availability are excluded. Temporal network: three causal dilated convolution residual blocks with layer normalization; calendar-known horizon features; ordered positive quantile head. Weighted pinball uses 1.0 for clean targets and 0.35 for stockout proxy targets. Local scale uses both past observed and reconstructed sales, and training sample weights cap scale influence. Eight epochs, seed 42, width 32, AdamW and cosine schedule, CPU, batch 512. These hyperparameters are specified before scoring the new holdout.
+
+Natural-stockout demand is never directly known. Digital decision simulations remain hypothetical normalized quantities and cost weights; a model built on this source cannot be used directly to order physical inventory.
+
+The replay will separately report uninterrupted fully stocked seven-day sequences. All policies face the same demand histories, shelf life, order lead time, initial inventory, capacity and cost assumptions. A scenario optimizer uses estimated low/median/high future paths with documented weights; FEFO replay measures actual realized scenario outcomes. Replay is not field evidence; the clean sequences are a selected subset.

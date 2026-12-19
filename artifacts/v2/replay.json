@@ -1,0 +1,87 @@
+{
+  "cohort": {
+    "series": 135,
+    "days": 945,
+    "selection": "All new holdout series with seven fully available official evaluation days"
+  },
+  "assumptions": {
+    "shelf_life_days": 3,
+    "lead_time_days": 1,
+    "capacity_multiplier": 3.0,
+    "capacity_rule": "max(0.1, multiplier \u00d7 last 7-day mean before first evaluation date)",
+    "opening_stock": 0,
+    "pending_arrivals": 0,
+    "costs": {
+      "shortage": 3.0,
+      "expiry": 1.0,
+      "holding": 0.05,
+      "ordering": 0.02
+    },
+    "terminal_penalty": "same weight as expiry, but counted separately",
+    "scenario_weights": [
+      0.2,
+      0.6,
+      0.2
+    ],
+    "conservative_capacity": "Cap first order for worst-case zero sales through lead time before commitment"
+  },
+  "policies": [
+    {
+      "policy": "Seasonal naive",
+      "series": 135,
+      "days": 945,
+      "order": 916.7528631290002,
+      "demand": 1154.5900077120002,
+      "fulfilled": 853.4071488330001,
+      "shortage": 301.1828588789999,
+      "expiry": 14.997142608,
+      "holding": 344.901422687,
+      "terminal_stock": 48.348571688,
+      "scenario_cost": 1002.47441932993,
+      "fill_rate": 0.739143023179422
+    },
+    {
+      "policy": "Rolling mean",
+      "series": 135,
+      "days": 945,
+      "order": 897.0842844729999,
+      "demand": 1154.5900077120002,
+      "fulfilled": 853.2742896350001,
+      "shortage": 301.31571807699993,
+      "expiry": 1.7314284589999998,
+      "holding": 228.134277822,
+      "terminal_stock": 42.07856637900001,
+      "scenario_cost": 977.1055486495598,
+      "fill_rate": 0.7390279527240114
+    },
+    {
+      "policy": "Quantile order-up-to",
+      "series": 135,
+      "days": 945,
+      "order": 975.2954651863749,
+      "demand": 1154.5900077120002,
+      "fulfilled": 918.5589127977499,
+      "shortage": 236.03109491425005,
+      "expiry": 14.179121308875,
+      "holding": 358.32950705562496,
+      "terminal_stock": 42.55743107974999,
+      "scenario_cost": 802.2522217878839,
+      "fill_rate": 0.795571507342262
+    },
+    {
+      "policy": "Stochastic LP",
+      "series": 135,
+      "days": 945,
+      "order": 848.12721375,
+      "demand": 1154.5900077120002,
+      "fulfilled": 822.2760987050001,
+      "shortage": 332.313909007,
+      "expiry": 5.227680404,
+      "holding": 160.929862463,
+      "terminal_stock": 20.623434641,
+      "scenario_cost": 1047.8018794641498,
+      "fill_rate": 0.7121801619732255
+    }
+  ],
+  "note": "FEFO realized replay on a selected clean cohort; hypothetical normalized quantities and costs. There are no measured business savings. First day's lead-time shortage is included."
+}

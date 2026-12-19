@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreshFlow AI | Demand Intelligence</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="/"><span class="mark">↗</span><span>FreshFlow<span class="accent"> AI</span><small>Demand intelligence</small></span></a>
+  <nav aria-label="Dashboard sections"><a class="navlink active" href="#overview">Overview</a><a class="navlink" href="#explorer">Demand explorer</a><a class="navlink" href="#decision">Order planner</a><a class="navlink" href="#evaluation">Model evaluation</a></nav>
+  <div class="side-footer"><strong>FreshRetailNet-50K</strong><span>Research prototype</span><a href="/docs" target="_blank" rel="noopener">API documentation ↗</a><a href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K" target="_blank" rel="noopener">Dataset & attribution ↗</a></div>
+</aside>
+<main>
+<header class="topbar"><span>Operations intelligence / Historical evaluation</span><span class="status"><i></i><span id="systemStatus">Loading benchmark</span></span></header>
+<div class="shell">
+<section id="overview" class="section">
+<div class="section-head"><div><p class="eyebrow">Demand intelligence</p><h1>Inventory decision lab</h1><p class="sub">Estimate hidden demand, forecast availability-aware sales and test replenishment policies.</p></div><div class="date-chip" id="dateRange">Loading data</div></div>
+<div id="error" class="notice error" role="alert" hidden></div>
+<div class="metrics" aria-label="Benchmark summary">
+<div class="metric"><span>Store-product series</span><strong id="seriesCount">—</strong><small id="cohort">Verified data cohort</small></div>
+<div class="metric"><span>Stockout-affected days</span><strong id="stockoutRate">—</strong><small>At least one hour unavailable</small></div>
+<div class="metric"><span>Observable test days</span><strong id="testCount">—</strong><small>Fully stocked, held-out targets</small></div>
+<div class="metric hero-metric"><span>Recovered-model WAPE</span><strong id="wape">—</strong><small id="wapeDelta">Lower error is better</small></div>
+</div>
+<div class="notice"><strong>Historical benchmark, not live inventory.</strong> Quantities are normalized. Natural stockout demand is unobserved; order replay uses explicit cost assumptions.</div>
+</section>
+<section id="explorer" class="section">
+<div class="panel">
+<div class="panel-head"><div><h2>Demand explorer</h2><p>Inspect observed sales, reconstructed demand and day-ahead forecasts.</p></div><div class="selector"><label for="seriesSearch">Find store:product</label><input id="seriesSearch" placeholder="e.g. 34:12" autocomplete="off"><select id="seriesSelect" aria-label="Store-product series"></select></div></div>
+<div id="seriesMeta" class="meta-row">Select a series to explore.</div>
+<div class="legend"><span><i class="dot obs"></i>Observed sales</span><span><i class="dot rec"></i>Estimated demand</span><span><i class="dot fore"></i>Held-out median</span><span><i class="dot band"></i>Calibrated 80% interval</span><span><i class="dot shade"></i>Test period</span></div>
+<div class="chart-wrap"><canvas id="demandChart" role="img" aria-label="Historical observed and estimated sales with forecast interval"></canvas></div>
+<p class="footnote">The teal line estimates demand using historical hourly profiles. The dotted line is a one-day-ahead forecast. On censored days, actual demand remains unknown.</p>
+<div class="table-scroll"><table><thead><tr><th>Held-out date</th><th>Observed</th><th>Estimated</th><th>Stockout hours</th><th>Forecast median</th><th>80% interval</th></tr></thead><tbody id="forecastRows"></tbody></table></div>
+</div>
+</section>
+<section id="decision" class="section">
+<div class="section-head compact"><div><h2>Order planner</h2><p class="sub">Explore the trade-off between shortages and excess inventory.</p></div></div>
+<div class="decision-grid">
+<div class="panel scenario">
+<h3>Scenario inputs</h3><p>Use a held-out forecast or the next unscored day for a single-day perishable ordering decision.</p>
+<form id="planForm">
+<label>Forecast date<select id="planDate" required></select></label>
+<div class="form-row"><label>Shortage cost weight<input id="shortageCost" type="number" min="0.1" max="1000" step="0.1" value="3" required></label><label>Waste cost weight<input id="wasteCost" type="number" min="0.1" max="1000" step="0.1" value="1" required></label></div>
+<div class="form-row"><label>Usable stock<input id="onHand" type="number" min="0" max="1000000" step="any" value="0" required></label><label>Capacity (optional)<input id="capacity" type="number" min="0" max="1000000" step="any" placeholder="No cap"></label></div>
+<button class="primary" type="submit">Calculate order recommendation</button>
+</form><p class="footnote">Cost weights and capacity are assumptions. Normalized quantities are not physical units or rupees.</p>
+</div>
+<div class="panel plan-output" aria-live="polite">
+<div class="panel-head"><div><h3>Recommended replenishment</h3><p>Single-period quantile policy</p></div><span id="planStatus" class="tag">Scenario</span></div>
+<div class="order-display"><strong id="orderQty">—</strong><span>normalized quantity to order</span></div>
+<div class="mini-grid"><div><span>Median demand</span><strong id="medianDemand">—</strong></div><div><span>Post-order stock</span><strong id="afterStock">—</strong></div><div><span>Target percentile</span><strong id="fractile">—</strong></div></div>
+<div class="interval-track" id="intervalTrack"><span id="intervalMarker"></span></div>
+<div class="range-labels"><span id="loForecast">P10 —</span><span id="hiForecast">P90 —</span></div>
+<p class="footnote" id="planNote">Set the inputs and calculate to inspect the decision.</p>
+</div>
+</div>
+<div class="panel replay-panel"><div class="panel-head"><div><h3>Policy replay</h3><p>Compare five policies on fully available held-out store-product days.</p></div><button id="replayBtn" class="secondary">Replay with scenario weights</button></div><div id="replayScenario" class="meta-row">Applied scenario: shortage 3 · waste 1 · no capacity cap</div><div class="table-scroll"><table><thead><tr><th>Policy</th><th>Scenario cost ↓</th><th>Excess quantity ↓</th><th>Unmet demand ↓</th><th>Fill rate ↑</th></tr></thead><tbody id="replayRows"></tbody></table></div><p class="footnote">Independent daily reset with zero opening stock and one-day shelf life. Hypothetical results, not measured savings.</p></div>
+</section>
+<section id="evaluation" class="section"><div class="section-head compact"><div><h2>Model evaluation</h2><p class="sub">Reproducible, chronological evaluation against strong baselines.</p></div><a class="secondary" href="/api/report" target="_blank" rel="noopener">View benchmark JSON ↗</a></div>
+<div class="evaluation-grid">
+<div class="panel"><h3>Forecast comparison</h3><p>Weighted absolute percentage error on clean eval days.</p><div id="forecastBars" class="bars"></div><p class="footnote">All methods use the same held-out observable rows.</p></div>
+<div class="panel"><h3>Masked-demand recovery</h3><p>Artificial contiguous stockouts on fully stocked test days.</p><div id="recoveryBars" class="bars"></div><p class="footnote">This test does not establish accuracy of true lost demand on natural stockouts.</p></div>
+<div class="panel"><h3>Prediction interval</h3><p>Empirical coverage after validation-only calibration.</p><div class="coverage"><strong id="coverageVal">—</strong><span>observed test coverage</span></div><div class="coverage-track"><span id="coverageFill"></span><i title="80% nominal target"></i></div><div class="range-labels"><span>0%</span><span>80% target</span><span>100%</span></div><p class="footnote" id="intervalNote"></p></div>
+<div class="panel"><h3>Chronological split</h3><p>Fixed calibration, fitting, validation and test windows.</p><div id="windows" class="timeline"></div></div>
+</div></section>
+<footer>FreshFlow AI · Research prototype · FreshRetailNet-50K (Dingdong Inc., CC BY 4.0) · <a href="/docs">API</a></footer>
+</div>
+</main><script src="/static/app.js" defer></script>
+</body></html>

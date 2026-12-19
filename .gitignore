@@ -1,0 +1,9 @@
+data/raw/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.part
+artifacts-v1-backup/
+pilot-output/
+my-pilot-results/

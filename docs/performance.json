@@ -1,0 +1,22 @@
+{
+  "environment": {
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "device": "CPU",
+    "torch_threads": 2
+  },
+  "bundle_first_load_ms": 278.57,
+  "single_series_7_day_inference": {
+    "n": 60,
+    "median_ms": 0.507,
+    "p95_ms": 0.676,
+    "max_ms": 0.79
+  },
+  "3_series_7_day_lp": {
+    "n": 30,
+    "median_ms": 4.691,
+    "p95_ms": 5.437,
+    "max_ms": 6.515
+  },
+  "note": "Warmed in-process timing on the development execution environment, excludes HTTP/network and concurrent load. Not a service-level guarantee."
+}

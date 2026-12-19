@@ -1,0 +1,173 @@
+{
+  "version": "0.1.0",
+  "source": "https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K",
+  "revision": "08c1fab7f9257bc73679d415d65d644165d351d4",
+  "source_sha256": {
+    "train": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+    "eval": "1b118840664280c6b88bffc84c80ee1f54c05d911e354b7599e5da10995e960e"
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "sklearn": "1.8.0"
+  },
+  "sample": {
+    "series": 1200,
+    "rows": 116400,
+    "stores": 604,
+    "cities": 18,
+    "products": 322,
+    "seed": 42,
+    "stockout_row_rate": 0.44310996563573884,
+    "selection": "SHA256-ranked store-product keys from training data only"
+  },
+  "windows": {
+    "profile": {
+      "start": "2024-03-28",
+      "end": "2024-04-24",
+      "rows": 33600
+    },
+    "training": {
+      "start": "2024-04-25",
+      "end": "2024-06-11",
+      "rows": 57600
+    },
+    "validation": {
+      "start": "2024-06-12",
+      "end": "2024-06-25",
+      "rows": 16800,
+      "clean_rows": 9502
+    },
+    "test": {
+      "start": "2024-06-26",
+      "end": "2024-07-02",
+      "rows": 8400,
+      "clean_rows": 4911
+    }
+  },
+  "forecast": {
+    "Seasonal naive": {
+      "n": 4911,
+      "mae": 0.4889026674811648,
+      "wape": 0.39951116891994093,
+      "bias": -0.017075143510309004
+    },
+    "Rolling mean": {
+      "n": 4911,
+      "mae": 0.38643133490415105,
+      "wape": 0.31577580689063894,
+      "bias": -0.019581862899338377
+    },
+    "Raw-sales ML": {
+      "n": 4911,
+      "mae": 0.4027277203219235,
+      "wape": 0.32909254337106525,
+      "bias": -0.08449906630941294
+    },
+    "Recovered-demand ML": {
+      "n": 4911,
+      "mae": 0.4014531565725161,
+      "wape": 0.3280510222519187,
+      "bias": 0.013713557692531093
+    }
+  },
+  "interval": {
+    "nominal_coverage": 0.8,
+    "observed_coverage": 0.8287517817145185,
+    "uncalibrated_coverage": 0.8287517817145185,
+    "mean_width": 1.4521395608840737,
+    "validation_margin": 0.0,
+    "pinball_q10": 0.07551558577485003,
+    "pinball_q50": 0.20072657828625806,
+    "pinball_q90": 0.12230701181929939
+  },
+  "masked_recovery": {
+    "observed_only": {
+      "n": 4911,
+      "mae": 0.46156587253105275,
+      "wape": 0.377172663463812,
+      "bias": -0.377172663463812
+    },
+    "profile_recovery": {
+      "n": 4911,
+      "mae": 0.27708359690993273,
+      "wape": 0.22642132893311256,
+      "bias": -0.03598786898300578
+    },
+    "artificial_mask": "3\u20138 contiguous hours masked on clean eval days; not natural lost demand"
+  },
+  "simulation": {
+    "assumptions": {
+      "shortage_cost": 3,
+      "waste_cost": 1,
+      "daily_reset": true,
+      "unit": "normalized sales quantity"
+    },
+    "policies": [
+      {
+        "policy": "Seasonal naive",
+        "n": 4911,
+        "order": 5907.228,
+        "waste": 1149.191,
+        "shortage": 1251.81,
+        "fill_rate": 0.7917068437848751,
+        "scenario_cost": 4904.621,
+        "mean_cost": 0.9987010792099369,
+        "stockout_day_rate": 0.4359600895947872
+      },
+      {
+        "policy": "Rolling mean",
+        "n": 4911,
+        "order": 5892.1630000000005,
+        "waste": 890.0401428571429,
+        "shortage": 1007.7241428571429,
+        "fill_rate": 0.8323211651050113,
+        "scenario_cost": 3913.2125714285717,
+        "mean_cost": 0.7968260173953516,
+        "stockout_day_rate": 0.4455304418652006
+      },
+      {
+        "policy": "Raw-sales ML",
+        "n": 4911,
+        "order": 5502.020539837574,
+        "waste": 734.9846871692699,
+        "shortage": 1242.8111473316962,
+        "fill_rate": 0.7932041951597609,
+        "scenario_cost": 4463.418129164359,
+        "mean_cost": 0.9088613580053674,
+        "stockout_day_rate": 0.4777031154551008
+      },
+      {
+        "policy": "Recovered-demand ML",
+        "n": 4911,
+        "order": 6092.263383557785,
+        "waste": 1026.9764177427055,
+        "shortage": 944.5600341849207,
+        "fill_rate": 0.8428312677203063,
+        "scenario_cost": 3860.6565202974675,
+        "mean_cost": 0.7861243169003191,
+        "stockout_day_rate": 0.3860720830788027
+      },
+      {
+        "policy": "Quantile order policy",
+        "n": 4911,
+        "order": 8741.763226415733,
+        "waste": 3038.6762271178927,
+        "shortage": 306.76000070216077,
+        "fill_rate": 0.9489571031172406,
+        "scenario_cost": 3958.956229224375,
+        "mean_cost": 0.8061405475920128,
+        "stockout_day_rate": 0.09835064141722663
+      }
+    ]
+  },
+  "method_notes": [
+    "06:00\u201321:59 business window; stock status 1 denotes stockout.",
+    "True latent demand is unknown on natural stockouts. Clean test days are an observable subset, not a randomized sample.",
+    "Profiles fitted only through April 24; models fitted April 25\u2013June 11; conformal margin uses June 12\u201325; final test is official eval.",
+    "Daily rolling-origin predictions use only prior measured covariates. Quantiles sorted to prevent crossing.",
+    "Simulation uses normalized quantities and assumed cost weights, one-day perishable stock and independent day reset; no measured commercial savings.",
+    "Conformal calibration is empirical; temporally correlated retail observations do not guarantee exchangeability."
+  ],
+  "elapsed_seconds": 6.85,
+  "next_unscored_date": "2024-07-03"
+}
