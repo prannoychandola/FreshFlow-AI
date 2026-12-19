@@ -26,7 +26,7 @@ python -m uvicorn freshflow.api:app --host 127.0.0.1 --port 8000
 - **V1 baseline laboratory:** http://127.0.0.1:8000/v1
 - **OpenAPI docs:** http://127.0.0.1:8000/docs
 
-The saved inference weights and derived data are supplied, so the application does not require the 115 MB upstream dataset, keys, paid API or GPU to start. PyTorch CPU dependencies are required. The Docker/Compose configuration is intended to run with Docker Desktop via `docker compose up --build` and binds to localhost. Docker build has not been executed in this environment. The initial public-release GitHub Actions test run passed.
+The saved inference weights and derived data are supplied, so the application does not require the 115 MB upstream dataset, keys, paid API or GPU to start. PyTorch CPU dependencies are required. The Docker/Compose serving image runs the complete V1 and V2 FastAPI application on a memory-limited CPU host using NumPy inference of the exported trained PyTorch weights. Run `docker compose up --build`; the service binds to localhost. The full PyTorch training pipeline remains available with the local Python setup above. The original and lightweight runtimes use the same frozen model; CI compares them over all 1,200 next-snapshot input series.
 
 ## Public browser demo
 
@@ -164,7 +164,7 @@ The example is an attributed single normalized source series from the developmen
 - 52 automated Python tests passed, covering chronology, model training/quantile constraints, artifact integrity, benchmark recomputation, age-flow mass balance, capacity/lead-time, pilot contract and API.
 - Chromium desktop/mobile browser workflow passed, including model inference, joint basket management, feasible and infeasible scenarios, zero capacity, legacy V1 and mobile overflow.
 - Local real-data training, model inference and replay executed on CPU.
-- Initial GitHub Actions run passed; portable model and LP regression tests are also included in CI. Docker build remains unverified.
+- The initial GitHub Actions run passed; portable model and LP regression tests are included in CI. The deployment workflow adds full-cohort PyTorch/NumPy parity and a Docker Compose HTTP smoke test under a 512 MiB memory limit.
 - Browser inference parity: 24 series × seven horizons × five forecast/interval values, maximum absolute difference 8.17e-6; LP objective agreement with SciPy HiGHS on five fixed cases (including eight products), infeasible capacity rejected. Desktop/mobile standalone smoke tests passed.
 - The public client-side demo is a historical snapshot; no hosted FastAPI API, live retailer, POS connector, purchase execution, measured waste savings or enterprise authentication claimed.
 
@@ -173,3 +173,7 @@ See [test results](docs/V2-TEST-RESULTS.md), [methodology and limitations](docs/
 ## Remaining field work
 
 Before actual inventory decisions: obtain consented local point-of-sale records, physically meaningful cost/stock/expiry/lead times, review the local shadow results with the operator, test with a controlled pilot and monitor actual fill rate, expiry, supplier constraints and errors. Use new forward holdout data for any model tuning. Add service authentication, isolated tenant storage, deployment validation and live monitoring before exposing private stock data.
+
+## License
+
+Project code is available under the [MIT License](LICENSE). Dataset records and derived public-data artifacts remain subject to the upstream [FreshRetailNet-50K attribution and CC BY 4.0 terms](docs/DATASET.md); third-party libraries retain their own licenses.

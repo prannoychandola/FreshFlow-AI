@@ -3,7 +3,11 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from .data import sha256
+import hashlib
+
+def sha256(path: Path):
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
 
 REQUIRED=("report.json","history.csv.gz","forecasts.csv.gz","next_inputs.npz","temporal_weights.pt","replay.json","replay_by_series.csv.gz","replay_daily.csv.gz")
 def create(root:Path):

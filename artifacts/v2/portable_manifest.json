@@ -1,0 +1,5 @@
+{
+  "format": "TemporalQuantileNet-state-dict-v1",
+  "weights_sha256": "fb8d5499d6ecb4cea9a400b43bbdb2636fc1394523294c49812ba6bc0e0c7508",
+  "source_sha256": "84a08ed32a25855dbb8af7c1f3dd4e8dfff76f5f4f1c2553bbac5ceb52167796"
+}

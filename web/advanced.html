@@ -4,7 +4,7 @@
 <body>
 <aside class="sidebar"><a class="brand" href="/"><span class="mark">↗</span><span>FreshFlow<span class="accent"> AI</span><small>Demand intelligence</small></span></a>
 <nav aria-label="Application navigation"><a class="navlink active" href="#overview">Overview</a><a class="navlink" href="#forecast">Forecast studio</a><a class="navlink" href="#planner">Inventory planner</a><a class="navlink" href="#replay">Policy evaluation</a><a class="navlink" href="#model">Model reliability</a></nav>
-<div class="side-footer"><strong>Research prototype · 0.2</strong><span>FreshRetailNet-50K · CC BY 4.0</span><a href="/v1">Original benchmark ↗</a><a href="/docs" target="_blank" rel="noopener">API documentation ↗</a><a href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K" target="_blank" rel="noopener">Source dataset ↗</a></div></aside>
+<div class="side-footer"><strong>Research prototype · 0.2</strong><span>FreshRetailNet-50K · CC BY 4.0</span><a href="/v1">Original benchmark ↗</a><a href="https://prannoychandola.github.io/FreshFlow-AI/demo/">Instant browser fallback ↗</a><a href="/docs" target="_blank" rel="noopener">API documentation ↗</a><a href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K" target="_blank" rel="noopener">Source dataset ↗</a></div></aside>
 <main><header class="topbar"><span>Operations intelligence / Seven-day forecast & inventory</span><span class="status"><i></i><span id="v2Status">Loading verified artifacts</span></span></header>
 <div class="shell">
 <section class="section" id="overview"><div class="section-head"><div><p class="eyebrow">FreshFlow AI · V2</p><h1>Forecast & inventory studio</h1><p class="sub">Turn uncertain demand forecasts into transparent perishable-inventory decisions.</p></div><div class="date-chip">Disjoint series evaluation · 2024</div></div>
@@ -20,7 +20,7 @@
 <div class="meta-row" id="v2SeriesMeta">Loading series...</div><div class="legend"><span><i class="dot obs"></i>Observed history</span><span><i class="dot rec"></i>Recovered history</span><span><i class="dot fore"></i>Forecast median</span><span><i class="dot band"></i>Calibrated interval</span><span><i class="dot actual"></i>Observable future demand</span></div>
 <div class="chart-wrap"><canvas id="v2Chart" role="img" aria-label="Past sales and seven-day forecast with prediction interval"></canvas></div>
 <div class="table-scroll"><table><thead><tr><th>Target date</th><th>Horizon</th><th>P10</th><th>Median</th><th>P90</th><th>Calibrated 80%</th><th>Actual (clean)</th></tr></thead><tbody id="v2ForecastRows"></tbody></table></div>
-<p class="footnote">Blank actual values indicate unavailable ground truth or dates outside the recorded dataset. At the next unscored origin the app evaluates the saved PyTorch model on snapshot history.</p>
+<p class="footnote">Blank actual values indicate unavailable ground truth or dates outside the recorded dataset. At the next unscored origin the app evaluates the saved trained temporal model on snapshot history (PyTorch locally, equivalent NumPy inference in the hosted service).</p>
 </div></section>
 
 <section class="section" id="planner"><div class="section-head compact"><div><h2>Inventory planner</h2><p class="sub">Joint seven-day order schedule with age-aware stock flow and constrained capacity.</p></div><button id="addSku" class="secondary">+ Add selected series</button></div>

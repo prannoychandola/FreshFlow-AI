@@ -6,6 +6,7 @@ import pandas as pd
 import torch
 from freshflow.advanced_api import bundle, get_forecast, series
 from freshflow.multiday import optimize, Costs
+from freshflow.portable import export_manifest
 
 ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'docs'/'demo'
 def write(path,value):
@@ -22,6 +23,7 @@ def run():
     data.mkdir(parents=True,exist_ok=True)
     write(data/'catalogue.json', catalogue)
     write(data/'weights.json', {k:v.tolist() for k,v in b['model'].state_dict().items()})
+    export_manifest(ROOT/"artifacts"/"v2",data/"weights.json")
     write(data/'report.json',r); write(data/'replay.json',b['replay'])
     write(data/'registry.json',b['manifest'])
     fixtures=[]

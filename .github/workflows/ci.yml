@@ -10,8 +10,27 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: pip install -r requirements-v2.txt
-      - run: python -m pytest -q
+      - run: python -m pytest -q -s
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node browser/test-parity.mjs
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Build and start serving image
+        run: docker compose up --build --wait --wait-timeout 180
+      - name: Verify hosted HTTP workflows
+        run: python scripts/smoke_container.py
+      - name: Inspect runtime memory and verify no torch dependency
+        run: |
+          docker stats --no-stream
+          docker compose exec -T freshflow python -c "import importlib.util; assert importlib.util.find_spec('torch') is None"
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v

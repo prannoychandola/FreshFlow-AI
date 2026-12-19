@@ -31,7 +31,7 @@ def _nonneg(name,a,shape):
     return a
 
 def optimize(paths, shelf_life=3, lead=1, capacity=None, daily_order_limit=None,
-             initial=None,pipeline=None,costs=Costs(),weights=SCENARIO_WEIGHTS):
+             initial=None,pipeline=None,costs=Costs(),weights=SCENARIO_WEIGHTS,time_limit=None):
     """paths shape (products, horizon, 3) from q10/q50/q90 demand proxies.
 
     Inventory buckets are remaining life 1..shelf_life. Pipeline is scheduled
@@ -108,7 +108,9 @@ def optimize(paths, shelf_life=3, lead=1, capacity=None, daily_order_limit=None,
         for t in range(h):inequality([(idx,1) for idx in order[:,t]],daily_order_limit)
     Aeq=coo_matrix((eq_v,(eq_i,eq_j)),shape=(len(beq),counter)).tocsr()
     Aub=coo_matrix((ub_v,(ub_i,ub_j)),shape=(len(bub),counter)).tocsr() if bub else None
-    result=linprog(c,A_ub=Aub,b_ub=np.array(bub) if bub else None,A_eq=Aeq,b_eq=np.array(beq),bounds=bounds,method="highs")
+    result=linprog(c,A_ub=Aub,b_ub=np.array(bub) if bub else None,A_eq=Aeq,b_eq=np.array(beq),bounds=bounds,method="highs",options={"time_limit":time_limit} if time_limit is not None else None)
+    if result.status==1:
+        raise TimeoutError("Planner reached its computation limit; try fewer products or a shorter shelf life.")
     if not result.success:
         raise InfeasiblePlan(f"No feasible plan ({result.message}). Check opening stock, committed arrivals and capacity.")
     v=result.x

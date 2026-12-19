@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import os
 from functools import lru_cache
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 import pandas as pd
@@ -11,11 +12,22 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict
 from .inventory import plan, replay
-from .infer import SnapshotInference
+
 
 ROOT=Path(__file__).resolve().parents[1]
 ARTIFACT_DIR=Path(os.environ.get("FRESHFLOW_ARTIFACTS",ROOT/"artifacts"))
-app=FastAPI(title="FreshFlow AI",version="0.2.0",description="Research prototype. Historical replay using normalized quantities; not a live inventory service.")
+@asynccontextmanager
+async def lifespan(app):
+    if os.getenv("FRESHFLOW_RUNTIME","torch")=="numpy":
+        # Warm and verify once before accepting concurrent public requests.
+        from .advanced_api import bundle
+        bundle()
+    yield
+
+app=FastAPI(lifespan=lifespan,title="FreshFlow AI",version="0.2.0",description="Research prototype. Historical replay using normalized quantities; not a live inventory service.")
+if os.getenv("FRESHFLOW_RUNTIME","torch")=="numpy":
+    from .public_limits import PublicBodyLimit
+    app.add_middleware(PublicBodyLimit)
 app.mount("/static",StaticFiles(directory=ROOT/"web"),name="static")
 
 @lru_cache(maxsize=1)
@@ -83,6 +95,7 @@ class PlanRequest(BaseModel):
 
 @lru_cache(maxsize=1)
 def inference():
+    from .infer import SnapshotInference
     try:
         return SnapshotInference(ARTIFACT_DIR)
     except (FileNotFoundError,RuntimeError) as e:

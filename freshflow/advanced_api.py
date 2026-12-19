@@ -7,16 +7,19 @@ from functools import lru_cache
 from typing import Annotated
 import numpy as np
 import pandas as pd
-import torch
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
-from .advanced_train import blend,calibration_interval
-from .temporal import load_model
+from .portable import PortableTemporal, blend, calibration_interval
+from threading import BoundedSemaphore
 from .multiday import optimize,Costs,InfeasiblePlan
 from .registry import verify
 
 ROOT=Path(__file__).resolve().parents[1]
 ARTIFACTS=Path(os.getenv("FRESHFLOW_V2_ARTIFACTS",ROOT/"artifacts"/"v2"))
+RUNTIME=os.getenv("FRESHFLOW_RUNTIME","torch")
+if RUNTIME not in ("torch","numpy"):
+    raise RuntimeError("FRESHFLOW_RUNTIME must be torch or numpy")
+PLAN_SLOT=BoundedSemaphore(1)
 router=APIRouter(prefix="/api/v2",tags=["FreshFlow V2"])
 def rows(df):return json.loads(df.to_json(orient="records",double_precision=10))
 
@@ -30,7 +33,12 @@ def bundle():
         fc=pd.read_csv(ARTIFACTS/"forecasts.csv.gz",dtype={"series":str,"origin":str,"target_date":str})
         with np.load(ARTIFACTS/"next_inputs.npz",allow_pickle=False) as n:
             future={key:n[key] for key in n.files}
-        model=load_model(ARTIFACTS/"temporal_weights.pt",report["protocol"]["width"])
+        if RUNTIME=="numpy":
+            weights=Path(os.getenv("FRESHFLOW_PORTABLE_WEIGHTS",ROOT/"docs"/"demo"/"data"/"weights.json"))
+            model=PortableTemporal(ARTIFACTS,weights,report["protocol"]["width"],manifest)
+        else:
+            from .temporal import load_model
+            model=load_model(ARTIFACTS/"temporal_weights.pt",report["protocol"]["width"])
     except (OSError,ValueError,RuntimeError,KeyError) as e:
         raise HTTPException(503,f"V2 bundle unavailable or invalid: {e}")
     sample=report["sample"]
@@ -44,14 +52,14 @@ def bundle():
 @router.get("/health")
 def health():
     b=bundle()
-    return {"status":"ok","release":b["report"]["version"],"integrity":"verified on load","eval_series":b["report"]["sample"]["evaluation_series"],"model":"Temporal CNN"}
+    return {"status":"ok","release":b["report"]["version"],"integrity":"verified on load","eval_series":b["report"]["sample"]["evaluation_series"],"model":"Temporal CNN","inference_runtime":RUNTIME}
 @router.get("/report")
 def report():
     return bundle()["report"]
 @router.get("/registry")
 def registry():
     b=bundle()
-    return {"manifest":b["manifest"],"weights":"weights-only loading","integrity":"verified on initial bundle load",
+    return {"manifest":b["manifest"],"weights":"verified portable weights" if RUNTIME=="numpy" else "weights-only loading","integrity":"verified on initial bundle load",
             "monitoring":b["report"]["monitoring"],"limitations":"Local hash manifest detects accidental modification; no signed remote registry, access control or live drift stream."}
 @router.get("/replay")
 def get_replay():
@@ -72,8 +80,13 @@ def get_forecast(key,origin):
         idx=np.flatnonzero(future["keys"]==key)
         if len(idx)!=1:raise HTTPException(404,"Unknown store-product series")
         i=int(idx[0])
-        with torch.inference_mode():
-            q=b["model"](torch.from_numpy(future["x"][i:i+1]),torch.from_numpy(future["calendar"][i:i+1])).numpy()*future["scale"][i:i+1,None,None]
+        if RUNTIME=="numpy":
+            q=b["model"].predict(future["x"][i:i+1],future["calendar"][i:i+1])
+        else:
+            import torch
+            with torch.inference_mode():
+                q=b["model"](torch.from_numpy(future["x"][i:i+1]),torch.from_numpy(future["calendar"][i:i+1])).numpy()
+        q=q*future["scale"][i:i+1,None,None]
         q=blend(q,future["rolling"][i:i+1],b["report"]["protocol"]["blend_weight"])
         lo,hi=calibration_interval(q,future["scale"][i:i+1],np.array(b["report"]["protocol"]["normalized_margins"]))
         return [{"series":key,"origin":origin,"horizon":h+1,"target_date":str((pd.Timestamp(origin)+pd.Timedelta(days=h)).date()),
@@ -118,11 +131,18 @@ def plan(req:Request):
     q=np.array([[[row[k] for k in ["q10","q50","q90"]] for row in path] for path in paths])
     stock=np.zeros((len(keys),req.shelf_life))
     stock[:,-1]=[item.fresh_stock for item in req.items]
+    if not PLAN_SLOT.acquire(blocking=False):
+        raise HTTPException(503,"Planner busy; retry shortly or use the instant browser demo.")
     try:
         result=optimize(q,req.shelf_life,req.lead,req.capacity,req.daily_order_limit,initial=stock,
-                  costs=Costs(req.shortage,req.expiry,req.holding,req.ordering))
+                  costs=Costs(req.shortage,req.expiry,req.holding,req.ordering),
+                  time_limit=20 if RUNTIME=="numpy" else None)
+    except TimeoutError as e:
+        raise HTTPException(503,str(e))
     except (ValueError,InfeasiblePlan) as e:
         raise HTTPException(422,str(e))
+    finally:
+        PLAN_SLOT.release()
     dates=[str((pd.Timestamp(req.origin)+pd.Timedelta(days=i)).date()) for i in range(7)]
     return {"items":keys,"dates":dates,"origin":req.origin,"unscored":req.origin==bundle()["report"]["next_unscored_date"],
             "normalized_unit":True,"result":result}

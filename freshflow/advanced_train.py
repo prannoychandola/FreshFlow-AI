@@ -16,9 +16,7 @@ from .recovery import DemandRecovery, masked_recovery
 from .forecast import make_features,fit_quantile,point_metrics,conformal_margin,pinball
 from .temporal import prepare, train_temporal,forecast,HORIZON,LOOKBACK,QUANTILES
 
-def blend(q,rolling,weight):
-    delta=(1-weight)*(rolling-q[...,1])
-    return np.maximum(q+delta[...,None],0)
+from .portable import blend, calibration_interval
 
 def choose_weight(q,examples):
     mask=examples.clean & np.isfinite(examples.observed)
@@ -38,9 +36,6 @@ def calibration_margins(q,examples):
         m.append(conformal_margin(examples.observed[mask,h]/scale,q[mask,h,0]/scale,q[mask,h,2]/scale))
     return np.array(m)
 
-def calibration_interval(q,scale,margins):
-    extra=scale[:,None]*margins[None,:]
-    return np.maximum(q[...,0]-extra,0),q[...,2]+extra
 
 def psi(reference,current):
     # Bins derived from reference only. Descriptive monitoring, not a statistical test.

@@ -1,10 +1,11 @@
 services:
   freshflow:
     build: .
+    mem_limit: 512m
     ports:
       - "127.0.0.1:8000:8000"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/v2/health')"]
       interval: 30s
       timeout: 5s
       retries: 3

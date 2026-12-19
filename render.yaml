@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: freshflow-ai-live
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v2/health
+    envVars:
+      - key: PORT
+        value: "8000"
